@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Helpdesk Support Center</title>
+<style>
+  :root {
+    --brand: #2563eb;
+    --brand-dark: #1e40af;
+    --bg: #f5f7fb;
+    --card: #ffffff;
+    --text: #1f2937;
+    --muted: #6b7280;
+    --border: #e5e7eb;
+    --ok: #15803d;
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+  }
+  header {
+    background: var(--brand);
+    color: #fff;
+    padding: 56px 20px 72px;
+    text-align: center;
+  }
+  header h1 { margin: 0 0 8px; font-size: clamp(1.6rem, 4vw, 2.2rem); }
+  header p { margin: 0 0 24px; opacity: .9; }
+  .search {
+    max-width: 560px;
+    margin: 0 auto;
+    display: flex;
+    background: #fff;
+    border-radius: 999px;
+    padding: 6px;
+  }
+  .search input {
+    flex: 1;
+    border: 0;
+    outline: none;
+    font-size: 1rem;
+    padding: 10px 16px;
+    border-radius: 999px;
+    min-width: 0;
+  }
+  main {
+    max-width: 960px;
+    margin: -40px auto 48px;
+    padding: 0 20px;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+    margin-bottom: 32px;
+  }
+  .category {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    cursor: pointer;
+    text-align: left;
+    font: inherit;
+    color: inherit;
+    transition: transform .15s, box-shadow .15s;
+  }
+  .category:hover, .category:focus-visible {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px rgba(0,0,0,.08);
+    outline: none;
+  }
+  .category .icon { font-size: 1.6rem; }
+  .category h3 { margin: 8px 0 4px; font-size: 1.05rem; }
+  .category small { color: var(--muted); }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+    margin-bottom: 24px;
+  }
+  .card h2 { margin: 0 0 16px; font-size: 1.3rem; }
+  details {
+    border-bottom: 1px solid var(--border);
+    padding: 12px 0;
+  }
+  details:last-child { border-bottom: 0; }
+  summary {
+    cursor: pointer;
+    font-weight: 600;
+  }
+  details p { margin: 8px 0 0; color: var(--muted); }
+  .empty { color: var(--muted); font-style: italic; }
+  form { display: grid; gap: 14px; }
+  label { display: grid; gap: 6px; font-weight: 600; font-size: .95rem; }
+  input, select, textarea {
+    font: inherit;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: #fff;
+  }
+  input:focus, select:focus, textarea:focus {
+    outline: 2px solid var(--brand);
+    border-color: transparent;
+  }
+  textarea { min-height: 120px; resize: vertical; }
+  .error { color: #b91c1c; font-size: .85rem; font-weight: 400; display: none; }
+  .invalid input, .invalid select, .invalid textarea { border-color: #b91c1c; }
+  .invalid .error { display: block; }
+  button.primary {
+    background: var(--brand);
+    color: #fff;
+    border: 0;
+    border-radius: 8px;
+    padding: 12px 18px;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    justify-self: start;
+  }
+  button.primary:hover { background: var(--brand-dark); }
+  .confirm {
+    display: none;
+    background: #ecfdf5;
+    color: var(--ok);
+    border: 1px solid #a7f3d0;
+    padding: 16px;
+    border-radius: 8px;
+    font-weight: 600;
+  }
+  .confirm.show { display: block; }
+  .contact-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+  }
+  .contact-grid div { background: var(--bg); padding: 16px; border-radius: 8px; }
+  .contact-grid strong { display: block; margin-bottom: 4px; }
+  footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: .85rem;
+    padding: 24px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>How can we help you?</h1>
+  <p>Search our help articles or submit a support request.</p>
+  <div class="search" role="search">
+    <input id="search" type="search" placeholder="Search for answers, e.g. password reset" aria-label="Search help articles">
+  </div>
+</header>
+
+<main>
+  <section aria-labelledby="cats">
+    <h2 id="cats" class="sr-only" style="position:absolute;left:-9999px">Categories</h2>
+    <div class="grid">
+      <button class="category" data-filter="account"><div class="icon">👤</div><h3>Account &amp; Login</h3><small>Passwords, access, profile</small></button>
+      <button class="category" data-filter="billing"><div class="icon">💳</div><h3>Billing</h3><small>Invoices, payments, plans</small></button>
+      <button class="category" data-filter="technical"><div class="icon">🛠️</div><h3>Technical Issues</h3><small>Errors, bugs, performance</small></button>
+      <button class="category" data-filter="general"><div class="icon">📘</div><h3>General</h3><small>Guides and how-tos</small></button>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="faq-title">
+    <h2 id="faq-title">Frequently asked questions</h2>
+    <div id="faq-list"></div>
+    <p id="faq-empty" class="empty" style="display:none">No articles match your search. Try different words or submit a request below.</p>
+  </section>
+
+  <section class="card" aria-labelledby="ticket-title">
+    <h2 id="ticket-title">Submit a support request</h2>
+    <form id="ticket-form" novalidate>
+      <label>Full name
+        <input name="name" type="text" autocomplete="name">
+        <span class="error">Please enter your name.</span>
+      </label>
+      <label>Email address
+        <input name="email" type="email" autocomplete="email">
+        <span class="error">Please enter a valid email address.</span>
+      </label>
+      <label>Category
+        <select name="category">
+          <option value="">Choose a category</option>
+          <option>Account &amp; Login</option>
+          <option>Billing</option>
+          <option>Technical Issues</option>
+          <option>General</option>
+        </select>
+        <span class="error">Please choose a category.</span>
+      </label>
+      <label>Priority
+        <select name="priority">
+          <option>Low</option>
+          <option selected>Normal</option>
+          <option>High</option>
+          <option>Urgent</option>
+        </select>
+      </label>
+      <label>Describe your issue
+        <textarea name="message"></textarea>
+        <span class="error">Please describe your issue (at least 10 characters).</span>
+      </label>
+      <button class="primary" type="submit">Submit request</button>
+      <div id="confirm" class="confirm" role="status"></div>
+    </form>
+  </section>
+
+  <section class="card" aria-labelledby="contact-title">
+    <h2 id="contact-title">Other ways to reach us</h2>
+    <div class="contact-grid">
+      <div><strong>Email</strong>support@example.com</div>
+      <div><strong>Phone</strong>+1 (555) 010-2030</div>
+      <div><strong>Hours</strong>Mon–Fri, 9:00–18:00</div>
+    </div>
+  </section>
+</main>
+
+<footer>&copy; <span id="year"></span> Helpdesk Support Center</footer>
+
+<script>
+  const faqs = [
+    { cat: "account", q: "How do I reset my password?", a: "Click \"Forgot password\" on the sign-in page, enter your email, and follow the link we send you. The link expires after 30 minutes." },
+    { cat: "account", q: "How do I update my profile details?", a: "Sign in, open your profile menu, and choose Account settings. Save your changes when you are done." },
+    { cat: "account", q: "My account is locked. What should I do?", a: "Accounts lock after five failed sign-in attempts. Wait 15 minutes and try again, or submit a request under Account & Login." },
+    { cat: "billing", q: "Where can I find my invoices?", a: "Go to Billing in your account settings. Every invoice is listed there and can be downloaded as a PDF." },
+    { cat: "billing", q: "How do I change my payment method?", a: "Open Billing, select Payment methods, and add or edit a card. The new method is used for your next charge." },
+    { cat: "billing", q: "Can I cancel my plan at any time?", a: "Yes. Cancel from Billing, and your plan stays active until the end of the current billing period." },
+    { cat: "technical", q: "The page will not load. What can I try?", a: "Refresh the page, clear your browser cache, and check that you are on a stable connection. If the problem continues, submit a request with a screenshot." },
+    { cat: "technical", q: "Which browsers are supported?", a: "The latest two versions of Chrome, Edge, Firefox and Safari are supported." },
+    { cat: "general", q: "What are your support hours?", a: "Our team is available Monday to Friday, 9:00 to 18:00. Requests received outside these hours are answered the next business day." },
+    { cat: "general", q: "How long does it take to get a reply?", a: "Most requests receive a first reply within one business day. Urgent requests are prioritised." }
+  ];
+
+  const list = document.getElementById("faq-list");
+  const emptyMsg = document.getElementById("faq-empty");
+  const searchInput = document.getElementById("search");
+  let activeCat = null;
+
+  function renderFaqs() {
+    const term = searchInput.value.trim().toLowerCase();
+    list.innerHTML = "";
+    let count = 0;
+    faqs.forEach(item => {
+      const matchesCat = !activeCat || item.cat === activeCat;
+      const matchesTerm = !term || (item.q + " " + item.a).toLowerCase().includes(term);
+      if (matchesCat && matchesTerm) {
+        count++;
+        const d = document.createElement("details");
+        const s = document.createElement("summary");
+        s.textContent = item.q;
+        const p = document.createElement("p");
+        p.textContent = item.a;
+        d.append(s, p);
+        list.appendChild(d);
+      }
+    });
+    emptyMsg.style.display = count === 0 ? "block" : "none";
+  }
+
+  searchInput.addEventListener("input", renderFaqs);
+
+  const catNames = { account: "Account & Login", billing: "Billing", technical: "Technical Issues", general: "General" };
+  document.querySelectorAll(".category").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const key = btn.dataset.filter;
+      activeCat = activeCat === key ? null : key;
+      document.querySelectorAll(".category").forEach(b => b.style.borderColor = "");
+      if (activeCat) btn.style.borderColor = "var(--brand)";
+      renderFaqs();
+      document.getElementById("faq-title").scrollIntoView({ behavior: "smooth" });
+    });
+  });
+
+  const form = document.getElementById("ticket-form");
+  const confirmBox = document.getElementById("confirm");
+  let ticketCounter = 1000;
+
+  function validate(fields) {
+    const errors = {};
+    if (!fields.name.value.trim()) errors.name = true;
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(fields.email.value.trim())) errors.email = true;
+    if (!fields.category.value) errors.category = true;
+    if (fields.message.value.trim().length < 10) errors.message = true;
+    return errors;
+  }
+
+  form.addEventListener("submit", e => {
+    e.preventDefault();
+    const fields = form.elements;
+    const errors = validate(fields);
+    ["name", "email", "category", "message"].forEach(key => {
+      const wrap = fields[key].closest("label");
+      wrap.classList.toggle("invalid", !!errors[key]);
+    });
+    if (Object.keys(errors).length) {
+      const first = form.querySelector(".invalid input, .invalid select, .invalid textarea");
+      if (first) first.focus();
+      return;
+    }
+    ticketCounter++;
+    confirmBox.textContent = "Thanks, " + fields.name.value.trim() + ". Your request #" + ticketCounter +
+      " has been received. A confirmation will be sent to " + fields.email.value.trim() + ".";
+    confirmBox.classList.add("show");
+    form.reset();
+    fields.priority.value = "Normal";
+  });
+
+  document.getElementById("year").textContent = new Date().getFullYear();
+  renderFaqs();
+</script>
+</body>
+</html>
